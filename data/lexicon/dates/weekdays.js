@@ -6,4 +6,6 @@ export default [
   'sexta-feira',//Friday
   'sábado',//Saturday
   'domingo',//Sunday
+  'sábados',
+  'domingos',
 ]

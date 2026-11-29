@@ -9,8 +9,8 @@ export default {
 
     world.model.one.contractions = contractions
 
-    // pt abbreviations for sentence parser
-    Object.assign(world.model.one.abbreviations, abbreviations)
+    // our own abbreviations, for the sentence-parser
+    world.model.one.abbreviations = { ...abbreviations }
 
     // 'que' -> 'quebec'
     delete world.model.one.lexicon.que

@@ -72,7 +72,10 @@ for (let i = 0; i < data.length; i++) {
     // if (lex[list[o]]) {
     //   console.log(list[o] + '  ' + lex[list[o]] + ' ' + data[i][1])
     // }
-    lex[list[o]] = data[i][1]
+    // an adjective that is also a noun keeps both - 'interior', 'estrangeiro'
+    // .. and so does one that is a verb - 'solar', 'regular'
+    const isBoth = lex[list[o]] === 'Adjective' && (data[i][1] === 'Noun' || data[i][1] === 'Infinitive')
+    lex[list[o]] = isBoth ? ['Adjective', data[i][1]] : data[i][1]
   }
 }
 // console.log(lex['ho chi minh'])

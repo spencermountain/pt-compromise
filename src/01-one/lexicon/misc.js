@@ -2,18 +2,74 @@
 const lex = {
   'não': 'Negative',
   'nunca': 'Negative',
-  // 'quê': 'QuestionWord',//what?
-  'o que': 'QuestionWord',//what?
-  'quem': 'QuestionWord',//who?
-  'qual': 'QuestionWord',//which?
-  'porquê': 'QuestionWord',//why?
-  'quando': 'QuestionWord',//when?
-  'onde': 'QuestionWord',//where?
-  // 'como': 'QuestionWord',//how?
-  'quanto': 'QuestionWord',
-  'quão': 'QuestionWord',
   'termos': 'Verb'
 }
+
+// ==small words, that no list has - or has as something else==
+// (an unknown word is a guessed noun, which a later rule may take for an adjective - 'no pátio [enquanto] a mãe ..')
+const small = {
+  Negative: ['jamais', 'tampouco'],
+  Conjunction: ['enquanto', 'contudo', 'todavia', 'portanto', 'entretanto', 'porquanto', 'conquanto', 'consoante', 'senão'],
+  Preposition: ['após', 'ante', 'salvo'],
+  Adverb: ['inclusive', 'sobretudo', 'apesar', 'ademais', 'ora', 'trás', 'doravante', 'aliás', 'afinal', 'enfim', 'talvez'],
+  Pronoun: ['alguém', 'ninguém', 'tudo', 'algo', 'outrem'],
+}
+Object.keys(small).forEach(tag => {
+  small[tag].forEach(str => {
+    lex[str] = tag
+  })
+})
+
+// ==question words==
+// 'como' and 'que' are conjunctions too, so they are done by the sentence - see ../../02-two/postTagger/questions.js
+const questions = [
+  'o que',//what?
+  'quê',//what?
+  'quem',//who?
+  'qual',//which?
+  'quais',
+  'porquê',//why?
+  'por quê',
+  'quando',//when?
+  'onde',//where?
+  'aonde',//where to?
+  'quanto',//how much?
+  'quanta',
+  'quantos',//how many?
+  'quantas',
+  'quão',//how?
+]
+questions.forEach(str => {
+  lex[str] = 'QuestionWord'
+})
+
+// ==greetings and interjections==
+// 'obrigado', 'adeus', 'por favor' and 'bom dia' are other words too - see ../../02-two/postTagger/expressions.js
+const expressions = [
+  'olá',//hello
+  'oi',//hi
+  'alô',
+  'tchau',//bye
+  'sim',//yes
+  'ah',
+  'oh',
+  'ei',
+  'ops',
+  'ufa',
+  'nossa senhora',
+  'até logo',//see you later
+  'até amanhã',//see you tomorrow
+  'até já',
+]
+expressions.forEach(str => {
+  lex[str] = 'Expression'
+})
+
+// ==today, tomorrow, yesterday==
+const dates = ['hoje', 'amanhã', 'ontem', 'anteontem']
+dates.forEach(str => {
+  lex[str] = 'Date'
+})
 
 //possessive pronouns
 const poss = [

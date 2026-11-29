@@ -17,13 +17,27 @@ const suffixLoop = function (str = '', suffixes = []) {
   return null
 }
 
+// a word with its stress marked before '-ido' is not a participle - 'húmido', 'tímido', 'rápidas'
+// (a participle has its stress on the ending - 'comido', 'saído')
+const stressed = /[áéíóúâêô].*([^aeiouáéíóú]|[qg]u)id[oa]s?$/
+const proparoxytone = function (str) {
+  if (!stressed.test(str)) {
+    return null
+  }
+  const tags = ['Adjective', /as?$/.test(str) ? 'FemaleAdjective' : 'MaleAdjective']
+  if (str.endsWith('s')) {
+    tags.push('PluralAdjective')
+  }
+  return tags
+}
+
 // decide tag from the ending of the word
 const suffixCheck = function (terms, i, world) {
   const setTag = world.methods.one.setTag
   const suffixes = world.model.two.suffixPatterns
   const term = terms[i]
   if (term.tags.size === 0) {
-    let tag = suffixLoop(term.normal, suffixes)
+    let tag = proparoxytone(term.normal) || suffixLoop(term.normal, suffixes)
     if (tag !== null) {
       setTag([term], tag, world, false, '2-suffix')
       term.confidence = 0.7

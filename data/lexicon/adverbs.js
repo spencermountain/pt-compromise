@@ -92,7 +92,7 @@ export default [
   'levemente',
   'ligeiramente',
   'livremente',
-  // 'logo',
+  'logo', //soon - and 'thus', after a comma
   'longe',
   'mais',
   'mal',
@@ -153,7 +153,6 @@ export default [
   'tanto',
   'tão',
   'tarde',
-  'todo',
   'tudo',
   'ultimamente',
   'unicamente',

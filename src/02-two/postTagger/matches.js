@@ -1,92 +1,96 @@
-const postTagger = function (doc) {
-  // oitenta e três
-  doc.match('#Value [e] #Cardinal', 0).tag('Cardinal', 'val-e-val')
-  doc.match('#Value [e] #Value', 0).tag('Value', 'val-e-val')
+// these are run in order - each list is one sweep of the document, and a function is one step.
+// all the rules in a list look at the same tags, so a rule that needs the result of another one goes in a later list.
+// ('oitenta e três', 'um milhão' and 'menos noventa' are done in ./numbers.js)
 
-  doc.match('#Value e #Value e #Value').tag('Value', 'val-e-val')
-  // vinte e uma
-  doc.match('#Value e? (uma|um)').tag('Cardinal', 'val-e-uma')
-  // uma milhão
-  doc.match('(uma|um) #Value').tag('Value', 'uma-milhão')
-  // menos noventa
-  doc.match('menos #Value').tag('Value', 'menos-noventa')
-  // cantar é bom
-  doc.match('[#Infinitive] #Copula', 0).tag('Noun', 'gerund-noun')
-  // a o => to the
-  doc.match('[a] #Determiner', 0).tag('Preposition', 'to-the')
-  // o jantar
-  doc.match('o [#Infinitive]', 0).tag('Noun', 'o-verb')
-  // Que chato!
-  doc.match('^que #Adjective').tag('Expression', 'how-nice')
-  // according to
-  doc.match('^[segundo] #Noun').tag('Preposition', 'segundo-salles')
+// rules for one word, by the word or tag on either side of it - 'cantar é bom', 'o jantar', 'se eu fosse', 'o quarto' are in ../leftRight
+const leftRight = function (doc) {
+  const { methods, model } = doc.world
+  // each clause, between the commas
+  const clauses = methods.two.quickSplit(doc.docs)
+  methods.two.leftRight(clauses, model.two.leftRight, doc.world)
+}
 
-  // ==determiner + conjugated-verb is usually a noun==
-  // 'uma fala', 'esse bolo', 'a melhor aluna'
-  doc.match('(um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|meu|minha|teu|tua|seu|sua|nosso|nossa) #Adjective? [#Verb]', 0)
+// ==determiner + conjugated-verb is usually a noun==
+// 'uma fala', 'esse bolo', 'a melhor aluna'
+// .. but not after a pronoun - 'cada um sabe', 'uns cantam, outros dançam' (in ./index.js)
+const detVerbNoun = function (doc) {
+  doc.match('(um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|meu|minha|teu|tua|seu|sua|nosso|nossa) #Adjective? #Verb')
+    .filter((m) => !m.has('^(um|uma|uns|umas)') || !m.has('^#Pronoun'))
+    .match('#Verb$')
     .ifNo('(#Copula|#Auxiliary)')
     .tag('Noun', 'det-verb-noun')
-  // 'a verdade era..' - but not 'eu o vi', where o|a is a clitic pronoun
-  doc.match('^(o|a|os|as) #Adjective? [#Verb]', 0).ifNo('(#Copula|#Auxiliary|#Infinitive)').tag('Noun', 'start-det-verb')
-  doc.match('#Preposition (o|a|os|as) #Adjective? [#Verb]', 0).ifNo('(#Copula|#Auxiliary|#Infinitive)').tag('Noun', 'prep-det-verb')
-  doc.match('#Verb (o|a|os|as) #Adjective? [#Verb]', 0).ifNo('(#Copula|#Auxiliary|#Infinitive)').tag('Noun', 'verb-det-verb')
-
-  // 'preciso que..', 'eu preciso de ajuda' - verb-use of 'preciso'
-  // but not 'o trabalho preciso', where it stays an adjective
-  doc.match('^[preciso] (que|de|#Infinitive)', 0).tag('Verb', 'preciso-verb')
-  doc.match('(#Pronoun|#Negative|#Adverb) [preciso] (que|de|#Infinitive)', 0).tag('Verb', 'pron-preciso-verb')
-
-  // ==subjunctive context==
-  // 'espero que fale', 'talvez ele venha', 'que você não fale'
-  doc.match('(que|talvez|embora) (#Pronoun|#Negative)? (#Pronoun|#Negative)? [#Imperative]', 0).tag('Subjunctive', 'que-subjunctive')
-
-  // 'se eu fosse' - conditional-if, not the reflexive pronoun
-  doc.match('[se] (eu|tu|ele|ela|nós|vós|você|vocês|eles|elas)', 0).tag('Conjunction', 'se-if')
-
-  // 'começou a chover' - 'a' + infinitive is a preposition
-  doc.match('[a] #Infinitive', 0).tag('Preposition', 'a-infinitive')
-
-  // ==clitic pronouns==
-  // 'eu o vi', 'não a conheço' - accusative clitic, not a determiner
-  doc.match('(#Pronoun|#Negative) [(o|a|os|as)] #Verb', 0).tag('Pronoun', 'clitic-acc')
-
-  // ==compound tenses==
-  // 'tenho falado' - present perfect
-  doc.match('[(tenho|tens|tem|temos|tendes|têm)] #Adverb? #PastParticiple', 0).tag('Auxiliary', 'ter-participle')
-  doc.match('(tenho|tens|tem|temos|tendes|têm) #Adverb? [#PastParticiple]', 0).tag('PerfectTense', 'present-perfect')
-  // 'tinha falado', 'havia falado' - pluperfect
-  doc.match('[(tinha|tinhas|tínhamos|tínheis|tinham|havia|havias|havíamos|havíeis|haviam)] #Adverb? #PastParticiple', 0).tag('Auxiliary', 'tinha-participle')
-  doc.match('(tinha|tinhas|tínhamos|tínheis|tinham|havia|havias|havíamos|havíeis|haviam) #Adverb? [#PastParticiple]', 0).tag('Pluperfect', 'pluperfect-compound')
-  // 'terá falado', 'teria falado', 'tenha falado' - other perfect forms
-  doc.match('[(terei|terás|terá|teremos|tereis|terão|teria|terias|teríamos|teríeis|teriam|tenha|tenhas|tenhamos|tenham|tivesse|tivesses|tivéssemos|tivessem|tiver|tiveres|tivermos|tiverem)] #Adverb? #PastParticiple', 0).tag('Auxiliary', 'ter-fut-participle')
-  doc.match('(terei|terás|terá|teremos|tereis|terão|teria|terias|teríamos|teríeis|teriam|tenha|tenhas|tenhamos|tenham|tivesse|tivesses|tivéssemos|tivessem|tiver|tiveres|tivermos|tiverem) #Adverb? [#PastParticiple]', 0).tag('PerfectTense', 'other-perfect')
-
-  // ===auxiliary verbs==
-  // está a comer
-  doc.match('[{estar} a?] #Verb', 0).tag('Auxiliary', 'está-a-verb')
-  // ele vai cantar
-  doc.match('[{ir}] #Verb', 0).tag('Auxiliary', 'ir-verb')
-  // ele havia falado
-  doc.match('[{haver}] #Verb', 0).tag('Auxiliary', 'haver-verb')
-  // Ele quer mostrar
-  doc.match('[{querer}] #Verb', 0).tag('Auxiliary', 'querer-verb')
-  // future tense
-  doc.match('[{ser}] #Verb', 0).tag('Auxiliary', 'ser-verb')
-  // ==modals==
-  doc.match('[{poder}] #Verb', 0).tag('Modal', 'could-verb')
-  doc.match('{poder} ter #Noun').tag('#Modal #Auxiliary #Verb', 'could-have-noun')
-  doc.match('[{poder} ter] #Verb', 0).tag('#Modal #Auxiliary', 'could-have-verb')
-  // must 
-  doc.match('[{dever}] #Verb', 0).tag('Modal', 'must-verb')
-
-  // ==reflexive verbs==
-  doc.match('#Verb [(me|se|te|nos)]', 0).tag('Reflexive', 'verb-se')
-  doc.match('[(me|se|te|nos)] #Verb', 0).tag('Reflexive', 'se-verb')
-
-  // ==numbers==
-  doc.match('#Value [(primeiro|primeira|primeiros|primeiras)]', 0).tag('Ordinal', 'val-primeiro')
-  // ==misc==
-  // four vs room
-  doc.match('#Determiner [quarto]', 0).tag('Noun', 'quatro-room')
 }
-export default postTagger
+
+const ter = '(tenho|tens|tem|temos|tendes|têm)'
+const tinha = '(tinha|tinhas|tínhamos|tínheis|tinham|havia|havias|havíamos|havíeis|haviam)'
+const terOther = '(terei|terás|terá|teremos|tereis|terão|teria|terias|teríamos|teríeis|teriam|tenha|tenhas|tenhamos|tenham|tivesse|tivesses|tivéssemos|tivessem|tiver|tiveres|tivermos|tiverem)'
+
+export default [
+  leftRight,
+  [
+    // a o => to the
+    // .. but not the pronoun of 'cortou-a ao meio'
+    { match: '[(a && !#Pronoun)] (o|a|os|as|um|uma|uns|umas|el)', group: 0, tag: 'Preposition', reason: 'to-the' },
+    // Que chato!
+    { match: '^que #Adjective', tag: 'Expression', reason: 'how-nice' },
+    // according to
+    { match: '^[segundo] #Noun', group: 0, tag: 'Preposition', reason: 'segundo-salles' },
+  ],
+  // 'uma fala', 'esse bolo' ('a verdade era..', 'eu o vi' are in article-clitic.js)
+  detVerbNoun,
+  [
+    // 'preciso que..', 'eu preciso de ajuda' - verb-use of 'preciso'
+    // but not 'o trabalho preciso', where it stays an adjective
+    { match: '^[preciso] (que|de|#Infinitive)', group: 0, tag: 'Verb', reason: 'preciso-verb' },
+    { match: '(#Pronoun|#Negative|#Adverb) [preciso] (que|de|#Infinitive)', group: 0, tag: 'Verb', reason: 'pron-preciso-verb' },
+    // ==subjunctive context==
+    // 'espero que fale', 'talvez ele venha', 'que você não fale'
+    { match: '(que|talvez|embora) (#Pronoun|#Negative)? (#Pronoun|#Negative)? [#Imperative]', group: 0, tag: 'Subjunctive', reason: 'que-subjunctive' },
+    // ==compound tenses==
+    // 'tenho falado' - present perfect
+    { match: `[${ter}] #Adverb? #PastParticiple`, group: 0, tag: 'Auxiliary', reason: 'ter-participle' },
+    { match: `${ter} #Adverb? [#PastParticiple]`, group: 0, tag: 'PerfectTense', reason: 'present-perfect' },
+    // 'tinha falado', 'havia falado' - pluperfect
+    { match: `[${tinha}] #Adverb? #PastParticiple`, group: 0, tag: 'Auxiliary', reason: 'tinha-participle' },
+    { match: `${tinha} #Adverb? [#PastParticiple]`, group: 0, tag: 'Pluperfect', reason: 'pluperfect-compound' },
+    // 'terá falado', 'teria falado', 'tenha falado' - other perfect forms
+    { match: `[${terOther}] #Adverb? #PastParticiple`, group: 0, tag: 'Auxiliary', reason: 'ter-fut-participle' },
+    { match: `${terOther} #Adverb? [#PastParticiple]`, group: 0, tag: 'PerfectTense', reason: 'other-perfect' },
+  ],
+  [
+    // ===auxiliary verbs==
+    // está a comer - 'a' stays a preposition
+    { match: '[{estar}] a? #Verb', group: 0, tag: 'Auxiliary', reason: 'está-a-verb' },
+  ],
+  [
+    // ele vai cantar
+    { match: '[{ir}] #Verb', group: 0, tag: 'Auxiliary', reason: 'ir-verb' },
+  ],
+  [
+    // ele havia falado
+    { match: '[{haver}] #Verb', group: 0, tag: 'Auxiliary', reason: 'haver-verb' },
+  ],
+  [
+    // Ele quer mostrar
+    { match: '[{querer}] #Verb', group: 0, tag: 'Auxiliary', reason: 'querer-verb' },
+  ],
+  [
+    // future tense
+    { match: '[{ser}] #Verb', group: 0, tag: 'Auxiliary', reason: 'ser-verb' },
+  ],
+  [
+    // ==modals==
+    { match: '[{poder}] #Verb', group: 0, tag: 'Modal', reason: 'could-verb' },
+    { match: '{poder} ter #Noun', tag: '#Modal #Auxiliary #Verb', reason: 'could-have-noun' },
+  ],
+  [
+    { match: '[{poder} ter] #Verb', group: 0, tag: '#Modal #Auxiliary', reason: 'could-have-verb' },
+    // must
+    { match: '[{dever}] #Verb', group: 0, tag: 'Modal', reason: 'must-verb' },
+  ],
+  [
+    // ==reflexive verbs==
+    { match: '#Verb [(me|se|te|nos)]', group: 0, tag: 'Reflexive', reason: 'verb-se' },
+    { match: '[(me|se|te|nos)] #Verb', group: 0, tag: 'Reflexive', reason: 'se-verb' },
+  ],
+]
