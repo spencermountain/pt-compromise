@@ -1,4 +1,4 @@
-### Unreleased
+### 0.1.0 [Nov 2026]
 
 - **[change]** - typescript types rewritten from the real api - core `View` types now come from `compromise`, and the document type is `PtView`
 - **[new]** - types for `nlp.fromSpec()`, `nlp.testSpec()` and `nlp.compile()`

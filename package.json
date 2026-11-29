@@ -1,6 +1,6 @@
 {
   "name": "pt-compromise",
-  "version": "0.0.6",
+  "version": "0.1.0",
   "description": "processamento de linguagem natural modesto em javascript",
   "license": "MIT",
   "repository": "github:nlp-compromise/pt-compromise",
