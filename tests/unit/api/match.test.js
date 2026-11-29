@@ -29,7 +29,7 @@ test('match:', function (t) {
     ['ele vai cantar', '#Pronoun #Auxiliary #Verb'],
     // ['Tinham deixado aqui uma cadeira', ''],//    They had left a chair here
 
-    ['O Artur está a comer o almoço.', '#Determiner #Person #Auxiliary #Auxiliary #Verb #Determiner #Noun'],//arthur is eating lunch
+    ['O Artur está a comer o almoço.', '#Determiner #Person #Auxiliary #Preposition #Verb #Determiner #Noun'],//arthur is eating lunch
     // lexicon
     ['limpo', '#Adjective'],
     ['limpa', '#Adjective'],
@@ -63,7 +63,7 @@ test('match:', function (t) {
     ['Ele não se lavou', '#Pronoun #Negative #Reflexive #PastTense'],
     ['Quando é que ele se lavou?', '#QuestionWord #Verb #Conjunction #Pronoun #Reflexive #PastTense'],
     ['Nova Iorque é maior que São Paulo', '#City+ #Copula #Adjective #Conjunction #City+'],
-    ['O vestido que você estava usando', '#Determiner #Noun #Conjunction #Pronoun #Auxiliary #Gerund'],
+    ['O vestido que você estava usando', '#Determiner #Noun #Pronoun #Pronoun #Auxiliary #Gerund'],
     ['Catarina poderia ter proposta', '#Noun #Modal #Auxiliary #Verb'],
     ['Posso fumar aqui?', '#Modal #Infinitive .'],//Can I smoke here?
     ['Deves estar excitado.', '#Modal #Copula #Adjective'],//you must be excited

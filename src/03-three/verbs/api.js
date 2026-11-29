@@ -146,6 +146,11 @@ const api = function (View) {
 
   View.prototype.verbs = function (n) {
     let m = this.match('#Verb+')
+    // 'está a comer' is one verb-phrase, around its preposition
+    const progressive = this.match('#Auxiliary a #Infinitive')
+    if (progressive.found) {
+      m = m.union(progressive).settle()
+    }
     m = getNth(m, n)
     return new Verbs(this.document, m.pointer)
   }

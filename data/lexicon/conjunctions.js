@@ -5,7 +5,6 @@ export default [
   'que',//that
   'então',//therefor
   'nem',//nor
-  'logo',//thus
   // 'mesmo',//although
   'porque',//because
   'pois',//because

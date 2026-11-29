@@ -76,6 +76,15 @@ const tagArticles = function (view, config) {
       }
       return false
     }
+    // .. or after this word?
+    const verbAhead = function (n) {
+      for (let k = n; k < terms.length && !hasPunct(terms[k]); k += 1) {
+        if (k > n && (isFinite(k) || clauseBefore.has(getStr(terms[k])))) {
+          return isFinite(k)
+        }
+      }
+      return false
+    }
     let choose = null
     // what do the words after it say?
     const lookAfter = function (i) {
@@ -184,7 +193,11 @@ const tagArticles = function (view, config) {
       // an adjective with no noun after it is the noun - 'the young arrived'
       if (has(term, 'Adjective')) {
         const isNoun = verbs[i + 2] && has(next, 'Verb') && !hasAny(next, config.skip) && agrees(art, next.normal) && isLower(next)
-        if (isNoun && config.present.concat(config.weak).some((tag) => has(next, tag))) {
+        // .. but a clause wants a verb - 'the public [applauds]', and 'the new [speech] is good'
+        const isOnlyVerb = isNoun && !config.isNoun(next.normal, world) && !verbBehind(i) && !verbAhead(i + 2)
+        if (isOnlyVerb) {
+          retag(term, 'Noun', 'article-adjective')
+        } else if (isNoun && config.present.concat(config.weak).some((tag) => has(next, tag))) {
           retag(next, 'Noun', 'article-noun')
         } else if (!has(next, 'Noun') && !(has(next, 'Adjective') && has(terms[i + 3], 'Noun'))) {
           retag(term, 'Noun', 'article-adjective')

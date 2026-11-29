@@ -12,17 +12,19 @@ export default [
   'sem', //"without"
   'sobre', //"on", "above", "on top of", "about"
   'sob', //"under" (mostly literary)
+  'durante', //"during"
+  'contra', //"against"
+  'mediante', //"by means of"
+  'perante', //"before", "in front of"
+  'conforme', //"according to"
+  'exceto', //"except"
   'às',//compound
   'além',//in addition
-  'depois',//in addition
 
   // Compound prepositions
   'a partir de', // "from"
   'acerca de', // "about"
   'através de', // "through"
-  'debaixo de', // "under", "below"
-  'dentro de', // "inside"
-  'embaixo de', // "under"
   'em cima de', // "above", "on"
   'junto com', // "along with"
   'para com', // "to"

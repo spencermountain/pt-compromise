@@ -23,6 +23,8 @@ const verbForms = {}
 const isVerb = (tags) => /Tense|Imper|Subj|Cond|Plup|Infin|Gerund|Partic|Copula|Person|Verb/.test(tags)
 // forms of an adjective that are also another word - 'cara', 'bonita', 'interior'
 const adjForms = {}
+// every past-participle of a verb we know - 'fechado', 'aberto'
+const participles = {}
 const adj = methods.adjective
 // 'antiga', 'antigos' are in the list, beside 'antigo'
 const isInflected = (w, words) => [adj.fromFemale(w), adj.toSingular(w), adj.fromFemalePlural(w)].some((s) => s !== w && words.hasOwnProperty(s))
@@ -88,6 +90,7 @@ Object.keys(lexData).forEach(tag => {
       // add PastParticiple
       str = toPastParticiple(w)
       lexicon[str] = lexicon[str] || 'PastParticiple'
+      participles[str] = true
     }
     if (tag === 'Adjective') {
       const s = methods.adjective.toPlural(w)
@@ -139,5 +142,5 @@ Object.keys(properNouns).forEach(tag => {
   })
 })
 
-export { verbForms, adjForms }
+export { verbForms, adjForms, participles }
 export default lexicon
